@@ -27,10 +27,14 @@ RESUME_FROM = None
 
 SEED = 1337
 
+# DATA_DIR = os.path.join(
+#     os.path.dirname(__file__),
+#     "data_fineweb_test",
+# )
 DATA_DIR = os.path.join(
     os.path.dirname(__file__),
-    "data_fineweb_test",
-)
+    "data_fineweb",
+) 
 
 VOCAB_SIZE = 50304
 ORIGINAL_VOCAB_SIZE = 50257
