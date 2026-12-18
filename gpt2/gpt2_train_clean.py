@@ -1033,41 +1033,45 @@ def train():
 
         if (step + 1) % SAVE_INTERVAL == 0:
 
-            if distributed:
-                dist.barrier()
-
-            # if is_master:
-                checkpoint_path = save_checkpoint(
-                        model,
-                        optimizer,
-                        scaler,
-                        train_loader,
-                        val_loader,
-                        step+1,
-                    )
-                print(f"Checkpoint saved: {checkpoint_path}")
-
-            if distributed:
-                dist.barrier()
-
-    if MAX_STEPS > start_step and MAX_STEPS % SAVE_INTERVAL != 0:
-
-        if distributed:
-            dist.barrier()
-
-        # if is_master:
             checkpoint_path = save_checkpoint(
                 model,
                 optimizer,
                 scaler,
                 train_loader,
                 val_loader,
-                MAX_STEPS,
+                step + 1,
             )
-            print(f"Final checkpoint saved: {checkpoint_path}")
 
-        if distributed:
-            dist.barrier()
+            if is_master:
+                assert checkpoint_path is not None
+                assert os.path.isfile(checkpoint_path)
+                assert os.path.getsize(checkpoint_path) > 0
+
+                print(
+                    f"Checkpoint verified: {checkpoint_path} "
+                    f"({os.path.getsize(checkpoint_path) / 1024**2:.2f} MB)"
+                )
+
+    if MAX_STEPS > start_step and MAX_STEPS % SAVE_INTERVAL != 0:
+
+        checkpoint_path = save_checkpoint(
+            model,
+            optimizer,
+            scaler,
+            train_loader,
+            val_loader,
+            MAX_STEPS,
+        )
+
+        if is_master:
+            assert checkpoint_path is not None
+            assert os.path.isfile(checkpoint_path)
+            assert os.path.getsize(checkpoint_path) > 0
+
+            print(
+                f"Final checkpoint verified: {checkpoint_path} "
+                f"({os.path.getsize(checkpoint_path) / 1024**2:.2f} MB)"
+            )
 
     if is_master and MAX_STEPS % SAMPLE_INTERVAL != 0:
 
