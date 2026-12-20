@@ -52,6 +52,38 @@ The project focuses on understanding the mechanics behind these systems by imple
 - Synthetic arithmetic reasoning experiments
 - Causality tests to verify that future tokens cannot influence earlier positions
 
+### GPT-2
+
+Implementation and experimentation with GPT-2 Small (12 layers, 12 heads, 768 embedding dimensions), covering the model architecture, data pipeline, training infrastructure, and evaluation.
+
+**Architecture & Training**
+- GPT-2 transformer implementation: causal self-attention, multi-head attention, MLP blocks, residual connections, and weight tying.
+- GPT-2 BPE tokenization with vocabulary padding.
+- FineWeb-Edu streaming preparation and memory-mapped, sharded token loading.
+- Gradient accumulation, cosine learning-rate scheduling, AdamW, and gradient clipping.
+- Versioned checkpoints with optimizer, data-loader, and RNG state restoration.
+
+**Systems & Architectural Trade-offs**
+- MPS execution on Apple Silicon, with conditional CUDA support.
+- Manual causal attention on MPS; CUDA SDPA path retained after MPS SDPA caused unacceptable stalls during training.
+- Conditional AMP, fused optimizer, and compilation support on CUDA.
+- Multi-GPU DDP with rank-aware data loading, gradient synchronization, and distributed checkpoint restoration.
+- Separate inference and evaluation paths to avoid initializing the training pipeline unnecessarily.
+
+**Evaluation & Experiments**
+- Validation loss estimation and full HellaSwag evaluation.
+- Autoregressive generation with top-k sampling.
+- Qualitative comparison against pretrained GPT-2 Small.
+- Distributed training launcher and smoke-test coverage.
+
+**Experiment:** 500 optimizer steps on approximately 10M FineWeb-Edu tokens (Apple M1 / MPS).
+
+**Results:** Training loss: 6.9379 · Validation loss: 6.6549 · HellaSwag: 24.52% (2,462 / 10,042).
+
+**Observations:** Generated text exhibits emerging language patterns but lacks grammatical and semantic consistency compared with pretrained GPT-2. HellaSwag performance remains near chance level.
+
+**Limitations:** Full-scale pretraining and actual multi-GPU execution remain unverified. CUDA-specific paths are implemented but require hardware validation.
+
 ### Tokenization & BPE
 - Unicode and UTF-8 exploration
 - Byte-level text representation
@@ -87,6 +119,8 @@ Implementations are tested through:
 - Train/validation/test loss and perplexity
 - Synthetic reasoning datasets
 - Edge-case and failure-mode exploration
+- Language-model benchmark evaluation using HellaSwag
+- Qualitative generation comparisons against pretrained GPT-2
 
 ## Philosophy
 
